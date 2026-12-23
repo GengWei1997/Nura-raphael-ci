@@ -33,16 +33,51 @@
 `nura-webui` 的 `V:` 字段，所以它永远等于实际装上的那个包，不需要在代码里
 再维护一份。开发时直接 scp 上去的文件没有包记录，那里就显示 `—`。
 
+## 构建
+
+`nura-webui/` 是设备管理面板（WebUI，端口 16888）的源码，由
+`Build nura-webui apk` 这个 workflow 编译成 apk。
+
+不需要配置任何 secret。`abuild` 把签名写死在构建流程里，没有关掉签名的方法，
+所以每次构建都现场生成一把**一次性密钥**，构建完随容器销毁。私钥不存在于任何
+地方，设备也不认识它，因此装包时要带 `--allow-untrusted`。
+
+Actions 里跑 `Build nura-webui apk`：
+
+| 参数 | 默认 | |
+|---|---|---|
+| `pkgrel` | 空 | 留空用 `nura-webui/APKBUILD` 里的值（初次是 `0`）；填数字则覆盖 |
+| `publish_release` | 开 | 发布成 Release，tag 是 `nura-webui-1.0-r0` 这样 |
+
+产物 `nura-webui-1.0-r0.apk` 会随 Release 一起发出来，也可以从 Actions 的
+artifact 里下。
+
 ## 安装
+
+第一次装（设备上还没有这个包，或者是从旧的测试版降级）：
 
 ```sh
 scp nura-webui-*.apk user@<设备地址>:/tmp/
 ssh user@<设备地址> 'sudo apk add --allow-untrusted /tmp/nura-webui-*.apk'
 ```
 
+之后每次发版，在 Actions 里把 `pkgrel` 递增（`1`、`2`、`3`……），得到
+`1.0-r1`、`1.0-r2`，然后：
+
+```bash
+sudo apk add --allow-untrusted --upgrade nura-webui-1.0-r1.apk
+```
+
+**`pkgrel` 必须递增，不能一直用 0。** apk 按版本号判断，同版本号装同版本号会
+当成重装，覆盖了文件但不会走 upgrade 流程。
+
 装完服务就起来了，Docker 也一起装好并设为开机自启，`nftables` 的放行规则
 同时生效。已经装过旧版时，apk 会走 `post-upgrade`，同样会拉起 Docker 并重启
 面板——两条路径都要维护，缺一个就会在对应场景静默跳过。
+
+`server.py` 只在进程启动时读一次，所以光换文件不会生效。apk **每次事务只挑
+其中一个**（源码里是 `(oldpkg == NULL) ? POST_INSTALL : POST_UPGRADE`），两个
+脚本都会 `systemctl restart nura-webui`，装完不用手动重启。
 
 详见下面的「Docker 与容器页」。
 
