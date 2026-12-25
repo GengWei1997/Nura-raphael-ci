@@ -81,7 +81,6 @@ concurrency:
 env:
   DEVICE: xiaomi-raphael
   WORK: /home/runner/.local/var/pmbootstrap
-  PMB_VERSION: "3.12.1"
   # 包定义从这里检出，tag 与 packages/ 下的版本一致
   DEFS_REPO: https://github.com/GengWei1997/Nura-xiaomi-raphael.git
   PMAPORTS_REPO: https://gitlab.postmarketos.org/postMarketOS/pmaports.git
@@ -158,7 +157,7 @@ jobs:
       - name: Install pmbootstrap
         run: |
           pip3 install --user \
-            "git+https://gitlab.postmarketos.org/postMarketOS/pmbootstrap.git@$PMB_VERSION"
+            "git+https://gitlab.postmarketos.org/postMarketOS/pmbootstrap.git@main"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Write pmbootstrap config
