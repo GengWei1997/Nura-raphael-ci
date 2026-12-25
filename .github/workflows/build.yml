@@ -83,7 +83,7 @@ env:
   WORK: /home/runner/.local/var/pmbootstrap
   # 包定义从这里检出，tag 与 packages/ 下的版本一致
   DEFS_REPO: https://github.com/GengWei1997/Nura-xiaomi-raphael.git
-  PMAPORTS_REPO: https://gitlab.postmarketos.org/postMarketOS/pmaports.git
+  PMAPORTS_REPO: https://gitlab.nura.eco/nura/pmaports.git
 
 jobs:
   build:
